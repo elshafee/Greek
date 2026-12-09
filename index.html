@@ -128,7 +128,35 @@
   .detail .gallery { padding: 10px 0 0; grid-template-columns: repeat(2, 1fr); }
   .detail .gallery img { height: 90px; }
 
+  /* Splash */
+  .splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; text-align: center;
+    background: radial-gradient(1200px 700px at 50% 40%, #1a2233 0%, #0d1117 60%); transition: opacity .7s ease, visibility .7s; }
+  .splash.hide { opacity: 0; visibility: hidden; }
+  .splash .logo { display: flex; gap: 14px; justify-content: center; margin-bottom: 28px; }
+  .splash .logo i { width: 22px; height: 22px; border-radius: 50%; animation: bounce 1.2s ease-in-out infinite; }
+  .splash .logo i:nth-child(2) { animation-delay: .12s } .splash .logo i:nth-child(3) { animation-delay: .24s } .splash .logo i:nth-child(4) { animation-delay: .36s }
+  @keyframes bounce { 0%,100% { transform: translateY(0) } 40% { transform: translateY(-18px) } }
+  .splash h1 { font-size: clamp(38px, 7vw, 72px); font-weight: 700; letter-spacing: -.03em; opacity: 0; animation: rise .8s .2s ease forwards; }
+  .splash h1 span { background: linear-gradient(90deg,#4285f4,#ea4335,#fbbc04,#34a853); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .splash p { color: var(--muted); font-size: 16px; margin-top: 10px; opacity: 0; animation: rise .8s .45s ease forwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+  .splash .bar { width: 220px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.08); margin: 34px auto 0; overflow: hidden; }
+  .splash .bar div { height: 100%; width: 0; background: linear-gradient(90deg,#4285f4,#34a853); transition: width .3s; }
+  .splash .go { margin-top: 30px; padding: 14px 30px; font-size: 15px; font-weight: 600; border-radius: 99px; border: 0; cursor: pointer;
+    background: #fff; color: #111; font-family: inherit; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s, box-shadow .2s; }
+  .splash .go.ready { opacity: 1; transform: none; }
+  .splash .go:hover { box-shadow: 0 0 0 6px rgba(255,255,255,0.12); }
+  .splash .meta { position: absolute; bottom: 28px; left: 0; right: 0; font-size: 12px; color: var(--muted); }
+  /* UI entrance after splash */
+  body.intro .panel { transform: translateX(-110%); }
+  body.intro .controls, body.intro .onstage { opacity: 0; transform: translateY(20px); }
+  body.intro .label { opacity: 0 !important; }
+  .controls, .onstage { transition: opacity .6s .3s, transform .6s .3s; }
+  .label { transition: transform .2s, opacity .6s; }
+  .item { animation: rise .4s ease both; }
+
   @media (max-width: 720px) {
+    body.intro .panel { transform: translateY(110%); }
     .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 46vh; transform: translateY(calc(100% - 64px)); }
     .panel.open { transform: none; }
     .panel header { cursor: pointer; }
@@ -144,7 +172,17 @@
 } }
 </script>
 </head>
-<body>
+<body class="intro">
+<div class="splash" id="splash">
+  <div>
+    <div class="logo"><i style="background:#4285f4"></i><i style="background:#ea4335"></i><i style="background:#fbbc04"></i><i style="background:#34a853"></i></div>
+    <h1><span>DevFest</span> Cairo</h1>
+    <p>Interactive venue map · The GrEEK Campus Downtown</p>
+    <div class="bar"><div id="splashBar"></div></div>
+    <button class="go" id="splashGo">Explore the venue →</button>
+  </div>
+  <div class="meta">Find talks, workshops, sponsors &amp; facilities — and how to get there.</div>
+</div>
 <div id="scene"></div>
 
 <aside class="panel" id="panel">
@@ -524,7 +562,7 @@ let anim = null;
 function flyTo(pos, target, dur = 1100) {
   anim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, start: performance.now(), dur };
 }
-camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+camera.position.set(0, 150, 170); controls.target.copy(HOME.target);
 
 // UI
 const listEl = document.getElementById('list'), detailEl = document.getElementById('detail');
@@ -734,7 +772,32 @@ renderList();
 requestAnimationFrame(loop);
 
 // Deep link: venue-map/index.html#sponsors  (great for QR codes on signage)
-if (location.hash) setTimeout(() => select(location.hash.slice(1)), 300);
+// ---- Splash + intro animation ----
+zoneMeshes.forEach(m => m.scale.y = 0.001);
+let introStart = null;
+const bar = document.getElementById('splashBar'); let prog = 0;
+const loadTimer = setInterval(() => { prog = Math.min(100, prog + 12 + Math.random() * 18); bar.style.width = prog + '%';
+  if (prog >= 100) { clearInterval(loadTimer); document.getElementById('splashGo').classList.add('ready'); } }, 160);
+function startIntro() {
+  if (introStart) return;
+  document.getElementById('splash').classList.add('hide');
+  introStart = performance.now();
+  flyTo(HOME.pos.clone(), HOME.target.clone(), 2600);
+  setTimeout(() => document.body.classList.remove('intro'), 1500);
+  if (location.hash) setTimeout(() => select(location.hash.slice(1)), 2800);
+}
+document.getElementById('splashGo').onclick = startIntro;
+// Returning from a QR/deep link: skip the wait
+if (location.hash || location.search.includes('from=')) setTimeout(startIntro, 1200);
+// zones grow out of the floor one by one, and the gate pin bounces in
+(function grow(now) {
+  if (introStart) {
+    zoneMeshes.forEach((m, i) => { const k = Math.min(1, Math.max(0, (now - introStart - 900 - i * 140) / 700));
+      m.scale.y = Math.max(0.001, 1 - Math.pow(1 - k, 3) + Math.sin(k * Math.PI) * 0.15); });
+    if (now - introStart > 900 + zoneMeshes.length * 140 + 800) { zoneMeshes.forEach(m => m.scale.y = 1); return; }
+  }
+  requestAnimationFrame(grow);
+})(performance.now());
 </script>
 </body>
 </html>
