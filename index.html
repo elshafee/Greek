@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d1117" />
 <title>DevFest Cairo · Venue Map</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -155,15 +156,54 @@
   .label { transition: transform .2s, opacity .6s; }
   .item { animation: rise .4s ease both; }
 
+  .handle { display: none; }
   @media (max-width: 720px) {
+    html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+    #scene canvas { touch-action: none; }
+    /* Bottom sheet */
+    .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: calc(100dvh - 64px - env(safe-area-inset-top));
+      border-radius: 20px 20px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom);
+      transform: translateY(calc(100% - 158px - env(safe-area-inset-bottom))); transition: transform .38s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+    .panel[data-snap="half"] { transform: translateY(48%); }
+    .panel[data-snap="full"] { transform: translateY(0); }
+    .panel.dragging { transition: none; }
     body.intro .panel { transform: translateY(110%); }
-    .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 46vh; transform: translateY(calc(100% - 64px)); }
-    .panel.open { transform: none; }
-    .panel header { cursor: pointer; }
-    .controls { bottom: auto; top: 8px; right: 8px; }
-    .onstage { top: 56px; right: 8px; left: 8px; width: auto; }
-    .onstage .stage-card { padding: 9px 12px; }
+    .handle { display: block; padding: 10px 0 2px; cursor: grab; touch-action: none; }
+    .handle span { display: block; width: 40px; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.25); margin: 0 auto; }
+    .panel header { padding: 6px 16px 10px; touch-action: none; }
+    .panel .brand h1 { font-size: 15px; } .panel .sub { font-size: 11.5px; }
+    .search input { font-size: 16px; padding: 11px 12px 11px 34px; }  /* 16px stops iOS zoom */
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 10px -16px 0; padding: 0 16px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; padding: 7px 12px; font-size: 13px; }
+    .detail { order: 1; max-height: none; border-top: 0; border-bottom: 1px solid var(--line); }
+    .list { order: 2; padding-bottom: 24px; }
+    .item { padding: 12px; min-height: 56px; }
+    .actions .btn { padding: 12px; font-size: 14px; }
+    /* Top controls: one swipeable row of compact buttons */
+    .controls { top: calc(8px + env(safe-area-inset-top)); bottom: auto; left: 8px; right: 8px; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; padding-bottom: 2px; }
+    .controls::-webkit-scrollbar { display: none; }
+    .controls .btn { flex-shrink: 0; padding: 10px 12px; font-size: 13px; border-radius: 99px; }
+    .onstage { top: calc(60px + env(safe-area-inset-top)); right: 8px; left: 8px; width: auto; align-items: stretch; }
+    .onstage .collapse { align-self: flex-start; border-radius: 99px; }
+    .onstage .stage-card { padding: 10px 12px; }
+    body.sheet-up .onstage { opacity: 0; pointer-events: none; }
+    /* Labels: smaller, facilities show icon only */
+    .label { font-size: 10.5px; padding: 4px 8px; gap: 4px; }
+    .label.amenity { padding: 4px 6px; font-size: 13px; }
+    .label.amenity .nm { display: none; }
+    .label.amenity.active .nm { display: inline; font-size: 11px; }
+    .label.small { display: none; }
+    /* Full-screen modal */
+    .modal { padding: 0; }
+    .modal-box { width: 100%; height: 100dvh; max-height: none; border-radius: 0; padding-top: env(safe-area-inset-top); }
+    #sat { height: 45dvh; margin: 0 12px; }
+    .modal-actions { flex-direction: column; padding: 14px 12px; }
+    .modal-actions .btn { padding: 13px; font-size: 14px; }
+    .modal-box .x { font-size: 30px; padding: 0 6px; }
+    .toast { bottom: calc(180px + env(safe-area-inset-bottom)); }
   }
+
 </style>
 <script type="importmap">
 { "imports": {
@@ -186,6 +226,7 @@
 <div id="scene"></div>
 
 <aside class="panel" id="panel">
+  <div class="handle" id="sheetHandle"><span></span></div>
   <header id="panelHead">
     <div class="brand">
       <div class="dots"><i style="background:#4285f4"></i><i style="background:#ea4335"></i><i style="background:#fbbc04"></i><i style="background:#34a853"></i></div>
@@ -338,7 +379,8 @@ const centroid = poly => { let x = 0, y = 0; poly.forEach(p => { x += p[0]; y +=
 
 const container = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const IS_MOBILE = () => matchMedia('(max-width: 720px)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio, IS_MOBILE() ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -353,7 +395,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#0d1117');
 scene.fog = new THREE.Fog('#0d1117', 90, 200);
 
-const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 500);
+const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 58 : 42, innerWidth / innerHeight, 0.1, 500);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI / 2.15;
@@ -363,7 +405,7 @@ scene.add(new THREE.HemisphereLight('#cfe0ff', '#1a1f29', 1.1));
 const sun = new THREE.DirectionalLight('#ffffff', 1.6);
 sun.position.set(-30, 60, -20);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.setScalar(IS_MOBILE() ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 50, bottom: -50 });
 scene.add(sun);
 
@@ -479,7 +521,7 @@ AMENITIES.forEach(a => {
   a.cat = 'facility'; a.tag = 'Facility'; a.color = '#9aa7b8'; a.sessions = [];
   const c = P(a.at); a.center = new THREE.Vector3(c.x, 0, c.y);
   const el = document.createElement('div'); el.className = 'label amenity';
-  el.textContent = `${a.icon} ${a.name}`; el.onclick = () => select(a.id);
+  el.innerHTML = `${a.icon} <span class="nm">${a.name}</span>`; el.onclick = () => select(a.id);
   const o = new CSS2DObject(el); o.position.set(c.x, 1.2, c.y); scene.add(o);
   const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.15, 20), new THREE.MeshStandardMaterial({ color: '#ffffff' }));
   dot.position.set(c.x, 0.08, c.y); scene.add(dot);
@@ -556,7 +598,9 @@ ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05;
 pin.add(head, cone, ring); pin.visible = false; scene.add(pin);
 
 // Camera animation
-const HOME = { pos: new THREE.Vector3(38, 62, 62), target: new THREE.Vector3(0, 0, 3) };
+const HOME = innerWidth < innerHeight
+  ? { pos: new THREE.Vector3(22, 80, 70), target: new THREE.Vector3(0, 0, 6) }
+  : { pos: new THREE.Vector3(38, 62, 62), target: new THREE.Vector3(0, 0, 3) };
 const TOP = { pos: new THREE.Vector3(0, 115, 0.01), target: new THREE.Vector3(0, 0, 3) };
 let anim = null;
 function flyTo(pos, target, dur = 1100) {
@@ -621,8 +665,10 @@ function select(id) {
   const offset = topView ? new THREE.Vector3(0, 55, 0.01) : new THREE.Vector3(18, 32, 30);
   flyTo(t.clone().add(offset), t);
   history.replaceState(null, '', '#' + id);
+  if (IS_MOBILE()) { setSnap('half'); document.getElementById('panel').scrollTop = 0; detailEl.scrollIntoView({ block: 'start' }); }
 }
 function clearSelection() {
+  if (IS_MOBILE() && document.getElementById('panel').dataset.snap === 'half') setSnap('peek');
   activeId = null; pin.visible = false; detailEl.classList.remove('show'); clearRoute();
   PLACES.forEach(o => { if (o.mesh) o.mesh.material.opacity = 0.9; labels[o.id].classList.remove('active', 'dim'); });
   renderList(document.getElementById('q').value);
@@ -637,7 +683,7 @@ document.getElementById('btnAmen').onclick = e => { const on = e.currentTarget.c
 document.getElementById('btnNow').onclick = () => {
   const live = ZONES.filter(z => liveSession(z) && z.sessions.length > 1);
   activeCat = 'all'; [...chipsEl.children].forEach((c, i) => c.classList.toggle('on', i === 0));
-  clearSelection(); document.getElementById('panel').classList.add('open');
+  clearSelection(); setSnap('half');
   detailEl.innerHTML = `<h2><span class="now-dot"></span>Happening now</h2>` + (live.length
     ? `<div class="sessions">${live.map(z => { const s = liveSession(z); return `<div class="session now" style="cursor:pointer" data-id="${z.id}"><time>${z.icon} ${z.name}</time><div>${s[2]}<br><span style="color:var(--muted)">until ${s[1]}</span></div></div>`; }).join('')}</div>`
     : `<p style="margin-top:8px">Nothing is live right now. Pick an area to see its schedule.</p>`);
@@ -724,7 +770,49 @@ document.getElementById('btn2d').onclick = e => {
   const z = ZONES.find(z => z.id === activeId);
   if (z) select(z.id); else { const v = topView ? TOP : HOME; flyTo(v.pos.clone(), v.target.clone()); }
 };
-document.getElementById('panelHead').onclick = e => { if (e.target.tagName !== 'INPUT') document.getElementById('panel').classList.toggle('open'); };
+// ---- Mobile bottom sheet: peek / half / full, draggable ----
+const panel = document.getElementById('panel');
+function applyViewOffset() {
+  // keep the focused place visible above the half-open sheet
+  const h = innerHeight, w = innerWidth;
+  if (IS_MOBILE() && panel.dataset.snap === 'half') camera.setViewOffset(w, h, 0, h * 0.24, w, h);
+  else if (IS_MOBILE() && panel.dataset.snap !== 'full') camera.setViewOffset(w, h, 0, h * 0.08, w, h);
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+function setSnap(state) {
+  panel.dataset.snap = state;
+  document.body.classList.toggle('sheet-up', state !== 'peek');
+  applyViewOffset();
+}
+setSnap('peek');
+{
+  let y0 = 0, base = 0, t0 = 0, dy = 0, dragging = false;
+  const snapY = () => { const r = panel.getBoundingClientRect(); return r.top; };
+  const onStart = e => {
+    if (!IS_MOBILE() || e.target.tagName === 'INPUT' || e.target.classList.contains('chip')) return;
+    dragging = true; y0 = e.touches[0].clientY; t0 = performance.now(); dy = 0;
+    base = snapY() - (innerHeight - panel.offsetHeight); panel.classList.add('dragging');
+  };
+  const onMove = e => {
+    if (!dragging) return; dy = e.touches[0].clientY - y0;
+    panel.style.transform = `translateY(${Math.max(0, base + dy)}px)`; e.preventDefault();
+  };
+  const onEnd = () => {
+    if (!dragging) return; dragging = false; panel.classList.remove('dragging'); panel.style.transform = '';
+    const order = ['peek', 'half', 'full'], cur = order.indexOf(panel.dataset.snap || 'peek');
+    const v = dy / Math.max(1, performance.now() - t0);
+    if (Math.abs(dy) < 6) return setSnap(order[(cur + 1) % 3]);            // tap = next state
+    if (v < -0.5 || dy < -80) setSnap(order[Math.min(2, cur + (dy < -300 ? 2 : 1))]);
+    else if (v > 0.5 || dy > 80) setSnap(order[Math.max(0, cur - (dy > 300 ? 2 : 1))]);
+  };
+  [document.getElementById('sheetHandle'), document.getElementById('panelHead')].forEach(el => {
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+  });
+  document.getElementById('q').addEventListener('focus', () => IS_MOBILE() && setSnap('full'));
+}
 
 // Click zones in 3D
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let down = null;
@@ -743,7 +831,7 @@ renderer.domElement.addEventListener('pointermove', e => {
 });
 
 addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 58 : 42; applyViewOffset();
   renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight);
 });
 
