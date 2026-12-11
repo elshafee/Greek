@@ -264,6 +264,15 @@
   .geo-pin { width: 18px; height: 18px; border-radius: 50%; background: #ea4335; border: 3px solid #fff; box-shadow: 0 0 0 0 rgba(234,67,53,.7); animation: geopulse 1.6s infinite; }
   @keyframes geopulse { 0% { box-shadow: 0 0 0 0 rgba(234,67,53,.7) } 100% { box-shadow: 0 0 0 22px rgba(234,67,53,0) } }
   .handle { display: none; }
+  .tabbar { display: none; }
+  .agenda-t { font: 700 12px var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 6px; }
+  .agenda-filter { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 8px 0 4px; }
+  .agenda-filter button { flex-shrink: 0; border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 99px; padding: 6px 11px; font: 600 12px var(--font-body); cursor: pointer; }
+  .agenda-filter button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ag { display: flex; gap: 10px; padding: 10px; border-radius: 12px; cursor: pointer; border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 7%, transparent); margin-bottom: 6px; }
+  .ag time { font: 600 12.5px var(--font-body); min-width: 46px; color: var(--muted); }
+  .ag b { display: block; font-size: 14px; } .ag small { color: var(--muted); font-size: 12px; }
+  .ag.now { box-shadow: inset 0 0 0 1.5px var(--c); } .ag.past { opacity: .5; }
   @media (max-width: 720px) {
     html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
     #scene canvas { touch-action: none; }
@@ -317,6 +326,23 @@
     .tour-actions .btn { padding: 8px 10px; font-size: 12.5px; }
     .ways { grid-template-columns: 1fr; padding: 12px; }
     .toast { bottom: calc(180px + env(safe-area-inset-bottom)); }
+    /* App-style bottom tab bar */
+    :root { --tabh: calc(58px + env(safe-area-inset-bottom)); }
+    .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 14; height: var(--tabh); padding-bottom: env(safe-area-inset-bottom);
+      background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+    .tabbar button { flex: 1; border: 0; background: none; color: var(--muted); font: 600 10.5px var(--font-body); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .tabbar button .msi { font-size: 22px; padding: 3px 16px; border-radius: 99px; transition: background .25s, color .25s; }
+    .tabbar button.on { color: var(--text); } .tabbar button.on .msi { background: var(--accent-container); color: var(--accent); }
+    body.intro .tabbar, body.touring .tabbar { transform: translateY(110%); } .tabbar { transition: transform .35s ease; }
+    #btnTour, #btnLocate, #btnThere, #btnNow { display: none; }
+    .panel { bottom: var(--tabh); height: calc(100dvh - 64px - var(--tabh) - env(safe-area-inset-top)); padding-bottom: 0;
+      transform: translateY(calc(100% - 150px)); }
+    body.touring .panel { transform: translateY(110%); }
+    .enter-cta { bottom: calc(160px + var(--tabh)); }
+    .tour { bottom: calc(12px + env(safe-area-inset-bottom)); left: 8px; right: 8px; width: auto; transform: none; }
+    .toast { bottom: calc(166px + var(--tabh)); }
+    .item, .chip, .btn { -webkit-tap-highlight-color: transparent; }
+    body.sheet-up .enter-cta, body.sheet-up .zoombar { opacity: 0; pointer-events: none; }
   }
 
 </style>
@@ -412,6 +438,13 @@
   <button class="btn" id="btn2d">2D</button>
   <button class="btn" id="btnReset">Reset view</button>
 </div>
+<nav class="tabbar" id="tabbar">
+  <button data-tab="map" class="on"><span class="msi">map</span>Map</button>
+  <button data-tab="agenda"><span class="msi">event_note</span>Agenda</button>
+  <button data-tab="locate"><span class="msi">my_location</span>Locate</button>
+  <button data-tab="there"><span class="msi">directions</span>Get there</button>
+  <button data-tab="tour"><span class="msi">tour</span>Tour</button>
+</nav>
 <div class="zoombar">
   <button class="btn" id="zoomIn" title="Zoom in"><span class="msi">add</span></button>
   <button class="btn" id="zoomOut" title="Zoom out"><span class="msi">remove</span></button>
@@ -456,6 +489,10 @@ const ZONES = [
     name: 'Gaming Area', icon: 'sports_esports', color: '#00bcd4', tag: 'Fun',
     desc: 'Take a break — consoles, challenges and prizes.',
     poly: [[295,748],[372,712],[385,738],[308,775]], h: 0.7 },
+  { id: 'auditorium', node:'au', cat:'talks', sessions:[['10:45','11:30','Session TBA'],['11:45','12:30','Session TBA'],['14:00','14:45','Session TBA'],['15:00','15:45','Session TBA']],
+    name: 'Auditorium', icon: 'theater_comedy', color: '#e91e63', tag: 'Talks',
+    desc: 'The long hall on the east side, right next to Career Circles. Enter from the Career Circles corridor.',
+    poly: [[458,684],[510,684],[510,996],[458,996]], h: 0.8 },
   { id: 'vip', node:'vip', cat:'fun', sessions:[],
     name: 'VIP Room', icon: 'star', color: '#ff7043', tag: 'Speakers & Guests',
     desc: 'Speakers lounge and VIP guests. Access by badge only.',
@@ -493,10 +530,10 @@ const AMENITIES = [
 const NODES = {
   gate: null, gl: null, ent: [266,705], hub: [240,745], ms: [178,670], msN: [175,430], vip: [95,330],
   wsd: [105,700], ws: [68,600], sp: [165,770], ts: [150,880], up: [252,792], ts2: [150,880],
-  gm: [335,760], ec: [420,745], cc: [403,840],
+  gm: [335,760], ec: [420,745], cc: [403,840], au: [452,840],
 };
 const EDGES = [ ['gate','gl'], ['gl','msN'], ['gl','vip'], ['ent','hub'], ['ent','ms'], ['hub','ms'], ['ms','msN'], ['msN','vip'], ['ms','wsd'], ['wsd','ws'],
-  ['hub','sp'], ['sp','ts'], ['hub','ts'], ['hub','up'], ['up','ts2'], ['ent','gm'], ['gm','ec'], ['ent','ec'], ['ec','cc'] ];
+  ['hub','sp'], ['sp','ts'], ['hub','ts'], ['hub','up'], ['up','ts2'], ['ent','gm'], ['gm','ec'], ['ent','ec'], ['ec','cc'], ['cc','au'], ['ec','au'] ];
 const PX_PER_M = 6.2;   // from the plan's dimension lines (~55.7 m = ~345 px)
 let START = 'gate';   // where "You are here" starts; changed by ?from=<place-id> QR links
 // Gate position on the plan (pixels) and gap cut into the south wall. Move it if the real gate is elsewhere.
@@ -517,7 +554,6 @@ AMENITIES.forEach(a => { if (a.at === 'gate') a.at = [GATE.at[0] + GATE.out[0] *
 const BLOCKS = [
   [[270,556],[512,556],[512,650],[270,650]],          // north-east service rooms
   [[280,830],[355,830],[355,1072],[280,1072]],        // central block
-  [[455,680],[512,680],[512,1000],[455,1000]],        // east hall
   [[355,985],[455,985],[455,1072],[355,1072]],        // south rooms
 ];
 const WALLS = [ // interior partition lines
@@ -1387,6 +1423,37 @@ function applyViewOffset() {
   else if (!IS_MOBILE()) camera.setViewOffset(w, h, -Math.min(360, panel.offsetWidth + 16) / 2, 0, w, h);  // keep map centered beside the sidebar
   else camera.clearViewOffset();
   camera.updateProjectionMatrix();
+}
+function showAgenda(filter = 'all') {
+  const nowM = (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+  const toM = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const rows = ZONES.flatMap(z => z.sessions.map(s => ({ z, s }))).filter(r => filter === 'all' || r.z.id === filter)
+    .sort((a, b) => a.s[0].localeCompare(b.s[0]) || a.z.name.localeCompare(b.z.name));
+  const zs = ZONES.filter(z => z.sessions.length);
+  let html = `<h2><span class="msi">event_note</span> Agenda</h2><div class="agenda-filter"><button data-f="all" class="${filter === 'all' ? 'on' : ''}">All</button>${zs.map(z => `<button data-f="${z.id}" class="${filter === z.id ? 'on' : ''}">${z.name}</button>`).join('')}</div>`;
+  let hour = '';
+  rows.forEach(({ z, s }) => {
+    const h = s[0].slice(0, 2) + ':00'; if (h !== hour) { hour = h; html += `<div class="agenda-t">${h}</div>`; }
+    const st = nowM >= toM(s[0]) && nowM < toM(s[1]) ? 'now' : nowM >= toM(s[1]) ? 'past' : '';
+    html += `<div class="ag ${st}" style="--c:${z.color}" data-id="${z.id}"><time>${s[0]}</time><div><b>${s[2]}</b><small>${z.name} · until ${s[1]}${s[3] ? ' · ' + s[3] : ''}</small></div></div>`;
+  });
+  clearSelection(); detailEl.innerHTML = html; detailEl.classList.add('show'); setSnap('full');
+  detailEl.querySelectorAll('[data-f]').forEach(b => b.onclick = () => showAgenda(b.dataset.f));
+  detailEl.querySelectorAll('.ag').forEach(el => el.onclick = () => { select(el.dataset.id); setSnap('half'); });
+  detailEl.querySelector('.ag.now, .ag:not(.past)')?.scrollIntoView({ block: 'center' });
+}
+{
+  const tabs = document.querySelectorAll('#tabbar button');
+  const setTab = t => tabs.forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  tabs.forEach(b => b.onclick = () => {
+    navigator.vibrate?.(8);
+    const t = b.dataset.tab;
+    if (t === 'map') { setTab('map'); clearSelection(); detailEl.classList.remove('show'); setSnap('peek'); document.getElementById('btnReset').click(); }
+    else if (t === 'agenda') { setTab('agenda'); showAgenda(); }
+    else if (t === 'locate') { document.getElementById('btnLocate').click(); }
+    else if (t === 'there') { document.getElementById('btnThere').click(); }
+    else if (t === 'tour') { document.getElementById('btnTour').click(); }
+  });
 }
 function setSnap(state) {
   panel.dataset.snap = state;
