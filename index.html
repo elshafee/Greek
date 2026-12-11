@@ -387,7 +387,7 @@
   <div class="ways">
     <div class="way"><span class="msi">directions_car</span><b>By car</b><small>Park at our suggested spot, about 150 m from the gate (2 min walk).</small>
       <a id="lnkPark" target="_blank" rel="noopener">Navigate to parking →</a></div>
-    <div class="way"><span class="msi">subway</span><b>By metro</b><small><b style="display:inline;font:inherit;color:var(--text)">Sadat (Al Tahrir)</b> is the nearest station, about 5 min on foot. Mohamed Naguib is a longer walk.</small>
+    <div class="way"><span class="msi">subway</span><b>By metro</b><small><b style="display:inline;font:inherit;color:var(--text)">Sadat (Al Tahrir)</b> is the nearest station, about 450 m (6 min) on foot. Mohamed Naguib is a longer walk.</small>
       <a id="lnkTransit" target="_blank" rel="noopener">Walk from Sadat →</a></div>
     <div class="way"><span class="msi">local_taxi</span><b>Taxi / ride-hailing</b><small>Set your drop-off to "The GrEEK Campus Downtown".</small>
       <a id="lnkDrive" target="_blank" rel="noopener">Driving directions →</a></div>
@@ -1066,7 +1066,7 @@ let satMap = null;
 document.getElementById('venueAddr').textContent = VENUE.address;
 document.getElementById('lnkMap').href = VENUE.placeUrl;
 document.getElementById('lnkPark').href = `https://www.google.com/maps/dir/?api=1&destination=30.0450013,31.2401966&travelmode=driving`;
-document.getElementById('lnkTransit').href = `https://www.google.com/maps/dir/?api=1&origin=30.043622,31.2358609&destination=${VENUE.lat},${VENUE.lng}&travelmode=walking`;
+document.getElementById('lnkTransit').href = `https://www.google.com/maps/dir/?api=1&origin=30.043624,31.236132&destination=${VENUE.lat},${VENUE.lng}&travelmode=walking`;
 document.getElementById('lnkDrive').href = `https://www.google.com/maps/dir/?api=1&destination=${VENUE.lat},${VENUE.lng}&travelmode=driving`;
 document.getElementById('lnkPano').href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${VENUE.lat},${VENUE.lng}`;
 document.getElementById('lnkDir').href = `https://www.google.com/maps/dir/?api=1&destination=${VENUE.lat},${VENUE.lng}`;
@@ -1096,7 +1096,7 @@ document.getElementById('btnThere').onclick = () => {
           .addTo(satMap).bindTooltip(m.name + (m.best ? ' · nearest' : ''), { direction: 'top', offset: [0, -14] });
         if (m.best) {
           const mm = [(m.lng - VENUE.lng) * M_LNG, -(m.lat - VENUE.lat) * M_LAT];
-          const wp = roadRoute(mm, GATE_M);
+          const wp = METRO_ROUTE_M;
           L.polyline(wp.map(toLL), { color: '#c62828', weight: 4, dashArray: '2 8', lineCap: 'round' }).addTo(satMap)
             .bindTooltip(`Walk from ${m.name} · ${Math.round(pathLen(wp))} m`, { sticky: true });
         }
@@ -1459,7 +1459,7 @@ function loop(now) {
     if (k === 1) { const cb = anim.onDone; anim = null; cb && cb(); }
   }
   stepPathAnim(now);
-  if (parkingRing) { const k = (now / 1400) % 1; parkingRing.scale.setScalar(1 + k * 1.5); parkingRing.material.opacity = 0.8 * (1 - k); }
+  [parkingRing, metroRing].forEach(rg => { if (rg) { const k = (now / 1400) % 1; rg.scale.setScalar(1 + k * 1.5); rg.material.opacity = 0.8 * (1 - k); } });
   routeDots.forEach(d => { if (routeCurve) d.position.copy(routeCurve.getPointAt((d.userData.o + now / 6000) % 1)); });
   if (pin.visible) {
     const t = now / 1000;
@@ -1656,10 +1656,12 @@ document.getElementById('enterCta').onclick = () => enterIndoor();
 // ================================================================
 // Real walking route from the parking to the campus gate (meters east / south of the venue pin).
 // Follows the parking service road, then Al Tahrir Street west, then turns into the gate.
-const WALK_ROUTE_M = [[111.7,-91.3],[98,-96],[84,-98],[76,-96],[68,-92],[62,-87],[55,-73],[40,-73],[20,-71.5],[0,-70],[-12,-69.5],[-21,-68],[-22.5,-60],[-22.5,-55]];
+const WALK_ROUTE_M = [[111.7,-91.3],[98,-96],[84,-98],[76,-96],[68,-92],[62,-87],[55,-73],[40,-73],[20,-71.5],[4,-70.2],[-6,-69.5],[-9,-63],[-9.5,-56]];   // gate = last point (north-east corner of the campus)
 const GATE_M = WALK_ROUTE_M[WALK_ROUTE_M.length - 1];
+// Metro walk: from the Sadat (Al Tahrir) entrance north along the edge of Tahrir Square, then east on Al Tahrir Street to the gate
+const METRO_ROUTE_M = [[-280,62],[-281,40],[-281,12],[-279,-12],[-277,-20],[-266,-25],[-247,-34],[-184,-44],[-134,-53],[-90,-60],[-38,-68],[-14,-69.6],[-9,-63], GATE_M];
 const METRO = [
-  { name: 'Sadat (Al Tahrir) metro', lat: 30.043622, lng: 31.2358609, url: 'https://maps.app.goo.gl/pM8FdqToZ419ceAP7', best: true },
+  { name: 'Sadat (Al Tahrir) metro', lat: 30.043624, lng: 31.236132, url: 'https://maps.app.goo.gl/pM8FdqToZ419ceAP7', best: true },   // the station entrance used for the walk
   { name: 'Mohamed Naguib metro', lat: 30.0451331, lng: 31.2434284, url: 'https://maps.app.goo.gl/7RdKH7pueTjLAaDu5' },
 ];
 const PARKING = { name: 'Suggested parking', lat: 30.0450013, lng: 31.2401966, url: 'https://maps.app.goo.gl/rZqwTqVz1qHL4UeT6' };
@@ -1712,13 +1714,28 @@ function buildParkingMarker() {
   el.innerHTML = '<span class="msi">local_parking</span> Suggested parking';
   const o = new CSS2DObject(el); o.position.set(p.x, 13, p.z); outdoor.add(o);
 }
-let parkingRing = null;
+let parkingRing = null, metroBuilt = false, metroRing = null;
+function buildMetroMarker() {
+  if (metroBuilt) return; metroBuilt = true;
+  const m = METRO.find(x => x.best), p = llToOut(m.lat, m.lng);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 7, 12), new THREE.MeshStandardMaterial({ color: '#e5e7eb' }));
+  pole.position.set(p.x, 3.5, p.z); outdoor.add(pole);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d');
+  c.fillStyle = '#c62828'; c.beginPath(); c.arc(128, 128, 120, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#fff'; c.font = '700 170px Outfit, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('M', 128, 140);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: t })); sign.scale.set(5, 5, 1); sign.position.set(p.x, 9, p.z); outdoor.add(sign);
+  metroRing = new THREE.Mesh(new THREE.RingGeometry(3, 4, 48), new THREE.MeshBasicMaterial({ color: '#c62828', transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+  metroRing.rotation.x = -Math.PI / 2; metroRing.position.set(p.x, 0.3, p.z); outdoor.add(metroRing);
+  const el = document.createElement('div'); el.className = 'label venue'; el.style.background = '#c62828'; el.dataset.prio = 85;
+  el.innerHTML = '<span class="msi">subway</span> Sadat (Al Tahrir) metro';
+  const o = new CSS2DObject(el); o.position.set(p.x, 13, p.z); outdoor.add(o);
+}
 const walker = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 14), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
 walker.add(new THREE.Mesh(new THREE.SphereGeometry(0.9, 20, 14), new THREE.MeshBasicMaterial({ color: '#1a73e8' })));
 walker.children[0].scale.setScalar(1.05); walker.visible = false; outdoor.add(walker);
-function drawOutdoorWalk() {
+function drawOutdoorWalk(pts = WALK_ROUTE_M) {
   outRoute.clear();
-  const pts = WALK_ROUTE_M;
   const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0] * OUT_U, 0.8, p[1] * OUT_U)), false, 'catmullrom', 0.1);
   outRoute.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 200, 0.55, 8, false), new THREE.MeshBasicMaterial({ color: '#1a73e8' })));
   outRoute.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 200, 0.85, 8, false), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5 })));
@@ -1770,7 +1787,37 @@ async function startTour() {
   flyTo(new THREE.Vector3(60, 110, 120), new THREE.Vector3(0, 0, -5), 2600);
   tourCard({ step: 0, icon: 'waving_hand', kicker: 'Welcome to DevFest Cairo', title: 'The GrEEK Campus, Downtown Cairo',
     text: 'A quick guided arrival: where to park, how to walk in, where to get your badge and where your sessions are.',
-    actions: [{ label: 'Start', icon: 'play_arrow', primary: true, go: tourParking }, { label: 'Skip to inside', go: () => { endTour(); enterIndoor(); } }] });
+    actions: [{ label: 'Start', icon: 'play_arrow', primary: true, go: tourHow }, { label: 'Skip to inside', go: () => { endTour(); enterIndoor(); } }] });
+}
+function tourHow() {
+  tourStep = 1; outRoute.clear(); walker.visible = false;
+  flyTo(new THREE.Vector3(10, 150, 150), new THREE.Vector3(-20, 0, -20), 2200);
+  tourCard({ step: 1, icon: 'alt_route', kicker: 'Getting here', title: 'How are you coming?',
+    text: 'Pick how you will arrive and we will show you the way to the gate.',
+    actions: [{ label: 'Car', icon: 'directions_car', primary: true, go: tourParking },
+              { label: 'Metro', icon: 'subway', primary: true, go: tourMetro },
+              { label: 'Taxi / drop-off', icon: 'local_taxi', go: tourTaxi }] });
+}
+function tourMetro() {
+  tourStep = 1; buildMetroMarker();
+  const m = METRO.find(x => x.best), p = llToOut(m.lat, m.lng);
+  const mm = [(m.lng - VENUE.lng) * M_LNG, -(m.lat - VENUE.lat) * M_LAT];
+  const route = METRO_ROUTE_M, meters = Math.round(pathLen(route));
+  drawOutdoorWalk(route);
+  flyTo(p.clone().add(new THREE.Vector3(-25, 60, 60)), p, 2400);
+  tourCard({ step: 1, icon: 'subway', kicker: 'Coming by metro?', title: 'Get off at Sadat (Al Tahrir)',
+    text: `Sadat is the nearest station: about ${meters} m, a ${Math.max(1, Math.round(meters / 75))}-minute walk to the gate. Mohamed Naguib station is a longer walk.`,
+    actions: [{ label: 'Open in Google Maps', icon: 'map', go: () => open(`https://www.google.com/maps/dir/?api=1&origin=${m.lat},${m.lng}&destination=${VENUE.lat},${VENUE.lng}&travelmode=walking`, '_blank') },
+              { label: 'Walk me to the gate', icon: 'directions_walk', primary: true, go: () => tourWalk(route, 'from Sadat station') },
+              { label: 'Back', icon: 'undo', go: tourHow }] });
+}
+function tourTaxi() {
+  tourStep = 1; outRoute.clear();
+  const g = new THREE.Vector3(GATE_M[0] * OUT_U, 0, GATE_M[1] * OUT_U);
+  flyTo(g.clone().add(new THREE.Vector3(-20, 45, 45)), g, 2200);
+  tourCard({ step: 1, icon: 'local_taxi', kicker: 'Taxi or ride-hailing', title: 'Drop-off at the main gate',
+    text: 'Set your destination to <b>The GrEEK Campus Downtown</b> and ask to be dropped off on Al Tahrir Street, at the red gate marker.',
+    actions: [{ label: 'Go to the gate', icon: 'door_front', primary: true, go: tourGate }, { label: 'Back', icon: 'undo', go: tourHow }] });
 }
 function tourParking() {
   tourStep = 1;
@@ -1779,15 +1826,16 @@ function tourParking() {
   tourCard({ step: 1, icon: 'local_parking', kicker: 'Coming by car?', title: 'Park here',
     text: `Our suggested parking is about 150 m from the venue, a 2-minute walk. Tap <b>Navigate</b> to drive there with Google Maps.`,
     actions: [{ label: 'Navigate', icon: 'navigation', go: () => open(`https://www.google.com/maps/dir/?api=1&destination=${PARKING.lat},${PARKING.lng}&travelmode=driving`, '_blank') },
-              { label: 'Walk me to the gate', icon: 'directions_walk', primary: true, go: tourWalk }] });
+              { label: 'Walk me to the gate', icon: 'directions_walk', primary: true, go: () => tourWalk(WALK_ROUTE_M, 'from the parking') },
+              { label: 'Back', icon: 'undo', go: tourHow }] });
 }
-function tourWalk() {
+function tourWalk(pts = WALK_ROUTE_M, from = '') {
   tourStep = 2;
-  const { curve, meters, mins } = drawOutdoorWalk();
+  const { curve, meters, mins } = drawOutdoorWalk(pts);
   walker.visible = true;
-  tourCard({ step: 2, icon: 'directions_walk', kicker: `${meters} m · about ${mins} min walk`, title: 'Walk to the gate',
+  tourCard({ step: 2, icon: 'directions_walk', kicker: `${meters} m · about ${mins} min walk ${from}`, title: 'Walk to the gate',
     text: 'Follow the blue path along the street to The GrEEK Campus main gate.', actions: [{ label: 'Skip', go: tourGate }] });
-  followPath(curve, { dur: 7000, back: 28, up: 26, look: 0.08, onMove: p => walker.position.copy(p).setY(1.4), onDone: tourGate });
+  followPath(curve, { dur: Math.min(11000, 4000 + meters * 18), back: 28, up: 26, look: 0.08, onMove: p => walker.position.copy(p).setY(1.4), onDone: tourGate });
 }
 function tourGate() {
   if (mode === 'outdoor') { pathAnim = null; return fadeSwap(tourGate2); }
