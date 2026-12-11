@@ -1595,6 +1595,8 @@ function showMeOutdoor(la, lo) {
 function setLabelsVisible(sc, on) { sc.traverse(o => { if (o.isCSS2DObject) o.element.style.display = on ? '' : 'none'; }); }
 const xfadeEl = document.getElementById('xfade');
 // Swap scenes only while the screen is fully covered, then reveal on the next painted frames
+// run fn once: when the camera arrives, or after a safety timeout if the flight was interrupted
+function once(fn, ms) { let ran = false; const go = () => { if (!ran) { ran = true; fn(); } }; setTimeout(go, ms); return go; }
 function fadeSwap(fn) {
   xfadeEl.classList.add('on');
   setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => { xfadeEl.classList.remove('on'); xfading = false; })); }, 460);
@@ -1605,7 +1607,7 @@ function enterOutdoor() {
     xfading = true; clearSelection();
     setTimeout(() => xfadeEl.classList.add('on'), 650);
     flyTo(camera.position.clone().add(new THREE.Vector3(0, 70, 0)), controls.target.clone(), 1100,
-      () => fadeSwap(() => reallyEnterOutdoor(true)));
+      once(() => fadeSwap(() => reallyEnterOutdoor(true)), 2200));
     return;
   }
   reallyEnterOutdoor(false);
@@ -1629,7 +1631,7 @@ function enterIndoor(skipFly) {
     if (xfading) return; xfading = true;
     setTimeout(() => xfadeEl.classList.add('on'), 900);
     flyTo(campusTop.clone().add(new THREE.Vector3(2, 10, 8)), campusTop.clone(), 1300,
-      () => fadeSwap(() => reallyEnterIndoor(false, true)));
+      once(() => fadeSwap(() => reallyEnterIndoor(false, true)), 2400));
     return;
   }
   reallyEnterIndoor(skipFly, false);
