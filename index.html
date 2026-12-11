@@ -343,7 +343,94 @@
     .toast { bottom: calc(166px + var(--tabh)); }
     .item, .chip, .btn { -webkit-tap-highlight-color: transparent; }
     body.sheet-up .enter-cta, body.sheet-up .zoombar { opacity: 0; pointer-events: none; }
+    /* Clean map: only key labels, icon-only top buttons */
+    .label.bld, .label.street { display: none; }
+    #btnReset { display: none; }
+    .controls { left: auto; right: 8px; overflow: visible; gap: 8px; }
+    .controls .btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; font-size: 0; border-radius: 14px;
+      background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .controls .btn .msi { font-size: 22px; margin: 0; }
+    #btn2d { font-size: 13px; font-weight: 700; }
+    .controls .btn.on { background: var(--accent); color: #fff; }
+    .attrib { top: auto; bottom: calc(154px + var(--tabh)); left: 8px; right: auto; font-size: 9px; opacity: .7; max-width: 60vw; }
   }
+  /* Same mobile rules, forced on phones even in desktop-site mode */
+  html.m, html.m body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+  html.m #scene canvas { touch-action: none; }
+  html.m .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: calc(100dvh - 64px - env(safe-area-inset-top));
+      border-radius: 20px 20px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom);
+      transform: translateY(calc(100% - 158px - env(safe-area-inset-bottom))); transition: transform .38s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  html.m .panel[data-snap="half"] { transform: translateY(48%); }
+  html.m .panel[data-snap="full"] { transform: translateY(0); }
+  html.m .panel.dragging { transition: none; }
+  html.m body.intro .panel { transform: translateY(110%); }
+  html.m .handle { display: block; padding: 10px 0 2px; cursor: grab; touch-action: none; }
+  html.m .handle span { display: block; width: 40px; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--text) 25%, transparent); margin: 0 auto; }
+  html.m .panel header { padding: 6px 16px 10px; touch-action: none; }
+  html.m .panel .brand h1 { font-size: 15px; }
+  html.m .panel .sub { font-size: 11.5px; }
+  html.m .search input { font-size: 16px; padding: 11px 12px 11px 34px; }
+  html.m .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 10px -16px 0; padding: 0 16px; }
+  html.m .chips::-webkit-scrollbar { display: none; }
+  html.m .chip { flex-shrink: 0; padding: 7px 12px; font-size: 13px; }
+  html.m .detail { order: 1; max-height: none; border-top: 0; border-bottom: 1px solid var(--line); }
+  html.m .list { order: 2; padding-bottom: 24px; }
+  html.m .item { padding: 12px; min-height: 56px; }
+  html.m .actions .btn { padding: 12px; font-size: 14px; }
+  html.m .controls { top: calc(8px + env(safe-area-inset-top)); bottom: auto; left: 8px; right: 8px; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; padding-bottom: 2px; }
+  html.m .controls::-webkit-scrollbar { display: none; }
+  html.m .controls .btn { flex-shrink: 0; padding: 10px 12px; font-size: 13px; border-radius: 99px; }
+  html.m .onstage { top: calc(60px + env(safe-area-inset-top)); right: 8px; left: 8px; width: auto; align-items: stretch; }
+  html.m .onstage .collapse { align-self: flex-start; border-radius: 99px; }
+  html.m .onstage .stage-card { padding: 10px 12px; }
+  html.m body.sheet-up .onstage { opacity: 0; pointer-events: none; }
+  html.m .label { font-size: 10.5px; padding: 4px 8px; gap: 4px; }
+  html.m .label.amenity { padding: 4px 6px; font-size: 13px; }
+  html.m .label.amenity .nm { display: none; }
+  html.m .label.amenity.active .nm { display: inline; font-size: 11px; }
+  html.m .label.small { display: none; }
+  html.m .modal { padding: 0; }
+  html.m .modal-box { width: 100%; height: 100dvh; max-height: none; border-radius: 0; padding-top: env(safe-area-inset-top); }
+  html.m #sat { height: 45dvh; margin: 0 12px; }
+  html.m .modal-actions { flex-direction: column; padding: 14px 12px; }
+  html.m .modal-actions .btn { padding: 13px; font-size: 14px; }
+  html.m .modal-box .x { font-size: 30px; padding: 0 6px; }
+  html.m .enter-cta { bottom: calc(176px + env(safe-area-inset-bottom)); }
+  html.m .attrib { bottom: auto; top: calc(108px + env(safe-area-inset-top)); }
+  html.m .zoombar { right: 10px; bottom: auto; top: calc(110px + env(safe-area-inset-top)); }
+  html.m .navbar { top: calc(60px + env(safe-area-inset-top)); min-width: 0; width: calc(100vw - 16px); }
+  html.m .calib { left: 8px; right: 8px; width: auto; top: 8px; }
+  html.m .tour { bottom: calc(170px + env(safe-area-inset-bottom)); padding: 14px; }
+  html.m .tour-actions .btn { padding: 8px 10px; font-size: 12.5px; }
+  html.m .ways { grid-template-columns: 1fr; padding: 12px; }
+  html.m .toast { bottom: calc(180px + env(safe-area-inset-bottom)); }
+  html.m { --tabh: calc(58px + env(safe-area-inset-bottom)); }
+  html.m .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 14; height: var(--tabh); padding-bottom: env(safe-area-inset-bottom);
+      background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+  html.m .tabbar button { flex: 1; border: 0; background: none; color: var(--muted); font: 600 10.5px var(--font-body); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  html.m .tabbar button .msi { font-size: 22px; padding: 3px 16px; border-radius: 99px; transition: background .25s, color .25s; }
+  html.m .tabbar button.on { color: var(--text); }
+  html.m .tabbar button.on .msi { background: var(--accent-container); color: var(--accent); }
+  html.m body.intro .tabbar, html.m body.touring .tabbar { transform: translateY(110%); }
+  html.m .tabbar { transition: transform .35s ease; }
+  html.m #btnTour, html.m #btnLocate, html.m #btnThere, html.m #btnNow { display: none; }
+  html.m .panel { bottom: var(--tabh); height: calc(100dvh - 64px - var(--tabh) - env(safe-area-inset-top)); padding-bottom: 0;
+      transform: translateY(calc(100% - 150px)); }
+  html.m body.touring .panel { transform: translateY(110%); }
+  html.m .enter-cta { bottom: calc(160px + var(--tabh)); }
+  html.m .tour { bottom: calc(12px + env(safe-area-inset-bottom)); left: 8px; right: 8px; width: auto; transform: none; }
+  html.m .toast { bottom: calc(166px + var(--tabh)); }
+  html.m .item, html.m .chip, html.m .btn { -webkit-tap-highlight-color: transparent; }
+  html.m body.sheet-up .enter-cta, html.m body.sheet-up .zoombar { opacity: 0; pointer-events: none; }
+  html.m .label.bld, html.m .label.street { display: none; }
+  html.m #btnReset { display: none; }
+  html.m .controls { left: auto; right: 8px; overflow: visible; gap: 8px; }
+  html.m .controls .btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; font-size: 0; border-radius: 14px;
+      background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  html.m .controls .btn .msi { font-size: 22px; margin: 0; }
+  html.m #btn2d { font-size: 13px; font-weight: 700; }
+  html.m .controls .btn.on { background: var(--accent); color: #fff; }
+  html.m .attrib { top: auto; bottom: calc(154px + var(--tabh)); left: 8px; right: auto; font-size: 9px; opacity: .7; max-width: 60vw; }
 
 </style>
 <script type="importmap">
@@ -351,6 +438,10 @@
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
+</script>
+<script>
+(function(){var t=('ontouchstart' in window)||navigator.maxTouchPoints>0,sd=Math.min(screen.width,screen.height);
+if(innerWidth<=720||(t&&sd<=820))document.documentElement.classList.add('m');})();
 </script>
 </head>
 <body class="intro">
@@ -568,7 +659,7 @@ const centroid = poly => { let x = 0, y = 0; poly.forEach(p => { x += p[0]; y +=
 
 const container = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-const IS_MOBILE = () => matchMedia('(max-width: 720px)').matches;
+const IS_MOBILE = () => document.documentElement.classList.contains('m') || matchMedia('(max-width: 720px)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio, IS_MOBILE() ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
