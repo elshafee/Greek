@@ -561,7 +561,7 @@ const ZONES = [
     desc: 'Tiered seating along the diagonal hall, next to the Sponsors Area.',
     poly: [[240,778],[272,808],[58,1050],[30,1028],[125,905]], h: 0.9 },
   { id: 'fourth-stage', node:'ts2', cat:'talks', level: 1, sessions:[['10:45','11:30','Session TBA'],['11:45','12:30','Session TBA'],['14:00','14:45','Session TBA']],
-    name: '4th Stage', icon: 'stairs_2', color: '#ff6d00', tag: 'Talks · Upper floor',
+    name: '4th Stage', icon: 'record_voice_over', color: '#ff6d00', tag: 'Talks · Upper floor',
     desc: 'On the upper floor, directly above the Third Stage. Take the stairs at the north end of the Third Stage hall.',
     poly: [[236,782],[266,810],[62,1044],[36,1024],[128,912]], h: 0.9 },
   { id: 'sponsors', node:'sp', cat:'network', sessions:[['09:00','17:00','Sponsor booths open all day']],
@@ -581,11 +581,11 @@ const ZONES = [
     desc: 'Take a break — consoles, challenges and prizes.',
     poly: [[295,748],[372,712],[385,738],[308,775]], h: 0.7 },
   { id: 'auditorium', node:'au', cat:'talks', sessions:[['10:45','11:30','Session TBA'],['11:45','12:30','Session TBA'],['14:00','14:45','Session TBA'],['15:00','15:45','Session TBA']],
-    name: 'Auditorium', icon: 'theater_comedy', color: '#e91e63', tag: 'Talks',
+    name: 'Auditorium', icon: 'event_seat', color: '#e91e63', tag: 'Talks',
     desc: 'The long hall on the east side, right next to Career Circles. Enter from the Career Circles corridor.',
     poly: [[458,684],[510,684],[510,996],[458,996]], h: 0.8 },
   { id: 'vip', node:'vip', cat:'fun', sessions:[],
-    name: 'VIP Room', icon: 'star', color: '#ff7043', tag: 'Speakers & Guests',
+    name: 'VIP Room', icon: 'workspace_premium', color: '#ff7043', tag: 'Speakers & Guests',
     desc: 'Speakers lounge and VIP guests. Access by badge only.',
     poly: [[32,300],[140,265],[150,345],[38,365]], h: 0.5 },
 ];
@@ -613,7 +613,7 @@ const AMENITIES = [
   { id: 'wc-1', name: 'Restrooms', icon: 'wc', at: [60,820], node: 'sp', desc: 'Restrooms near the Sponsors Area.' },
   { id: 'wc-2', name: 'Restrooms', icon: 'wc', at: [490,1030], node: 'cc', desc: 'Restrooms near Career Circles.' },
   { id: 'prayer', name: 'Prayer Room', icon: 'mosque', at: [320,600], node: 'ent', desc: 'Quiet prayer room.' },
-  { id: 'charge', name: 'Charging Station', icon: 'battery_charging_full', at: [205,660], node: 'ms', desc: 'Phone & laptop charging.' },
+  { id: 'charge', name: 'Charging Station', icon: 'charging_station', at: [205,660], node: 'ms', desc: 'Phone & laptop charging.' },
   { id: 'photo', name: 'Photo Booth', icon: 'photo_camera', at: [215,790], node: 'hub', desc: 'Grab a picture with the event backdrop!' },
 ];
 
@@ -728,21 +728,11 @@ floor.position.y = -0.3; scene.add(floor);
 
 // Outer walls
 // The real architectural floor plan (floorplan.jpg, 540x1170 px) laid on the floor, 1 px = 0.1 units
-const planImg = new Image();
-const planMat = new THREE.MeshStandardMaterial({ roughness: 0.95, transparent: true });
-const plan = new THREE.Mesh(new THREE.PlaneGeometry(54, 117), planMat);
-plan.rotation.x = -Math.PI / 2; plan.position.set((270 - CX) / S, 0.02, (585 - CZ) / S); plan.receiveShadow = true;
+// Clean floor in the building's shape (no floor-plan image)
+const planMat = new THREE.MeshStandardMaterial({ color: '#eef1f6', roughness: 0.95 });
+const plan = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(OUTLINE.map(p => { const v = P(p); return new THREE.Vector2(v.x, -v.y); }))), planMat);
+plan.rotation.x = -Math.PI / 2; plan.position.y = 0.02; plan.receiveShadow = true;
 scene.add(plan);
-function planTexture(dark) {
-  const c = document.createElement('canvas'); c.width = planImg.width * 2; c.height = planImg.height * 2;
-  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
-  if (dark) x.filter = 'invert(1) hue-rotate(180deg) brightness(0.9) contrast(1.1)';
-  x.drawImage(planImg, 0, 0, c.width, c.height);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  return t;
-}
-planImg.onload = () => applyTheme();
-planImg.src = 'floorplan.jpg';
 
 const wallMat = new THREE.MeshStandardMaterial({ color: '#d9dee7', roughness: 0.7, transparent: true, opacity: 0.92 });
 function wall(a, b, h = 1.4, t = 0.3) {
@@ -1050,7 +1040,7 @@ function applyTheme() {
   grid.material.color.set(dark ? '#1e293b' : '#cbd5e1'); grid.material.opacity = dark ? 1 : 0.6;
   floorMat.color.set(dark ? '#131d31' : '#ffffff');
   wallMat.color.set(dark ? '#334155' : '#94a3b8');
-  if (planImg.complete && planImg.naturalWidth) { planMat.map?.dispose(); planMat.map = planTexture(dark); planMat.needsUpdate = true; }
+  planMat.color.set(dark ? '#1c2230' : '#eef1f6');
   document.getElementById('themeIcon').textContent = dark ? 'light_mode' : 'dark_mode';
   document.querySelector('meta[name="theme-color"]').content = bg;
 }
@@ -1932,6 +1922,7 @@ function tourCard({ icon, kicker, title, text, actions = [], step }) {
 function endTour() {
   clearTimeout(tourTimer); pathAnim = null; tourStep = -1; walker.visible = false;
   tourEl.classList.remove('show'); document.body.classList.remove('touring');
+  outRoute.clear(); clearRoute(); document.getElementById('navbar').classList.remove('show');
 }
 
 async function startTour() {
