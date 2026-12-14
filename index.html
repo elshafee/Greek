@@ -570,7 +570,7 @@ const ZONES = [
     poly: [[22,855],[108,832],[140,722],[240,722],[240,775],[122,902],[28,1025]], h: 0.35 },
   { id: 'workshops', node:'ws', cat:'hands', sessions:[['10:45','12:30','Workshop: Build an AI app with Gemini'],['14:00','15:45','Workshop: Flutter from zero'],['16:00','17:00','Workshop: Intro to Compose']],
     name: 'Workshops 1, 2 & 4', icon: 'laptop_chromebook', color: '#fbbc04', tag: 'Hands-on',
-    desc: 'Workshops 1, 2 and 4 are in the MQR hall. Workshop 3 is on the ground floor. Bring your laptop!',
+    desc: 'Workshops 1, 2 and 4 are in the MQR hall. Workshop 3 is in the east hall on the ground floor. Bring your laptop!',
     poly: [[38,395],[98,395],[98,790],[38,790]], h: 0.5 },
   { id: 'career', node:'cc', cat:'network', sessions:[['11:00','12:00','Career circle: Breaking into tech'],['14:00','15:00','Career circle: Freelancing'],['15:30','16:30','CV review sessions']],
     name: 'Career Circles', icon: 'forum', color: '#ea4335', tag: 'Networking',
@@ -583,7 +583,11 @@ const ZONES = [
   { id: 'auditorium', node:'au', cat:'talks', sessions:[['10:45','11:30','Session TBA'],['11:45','12:30','Session TBA'],['14:00','14:45','Session TBA'],['15:00','15:45','Session TBA']],
     name: 'Neural Stage', icon: 'event_seat', color: '#e91e63', tag: 'Talks · Auditorium',
     desc: 'The auditorium: the long hall on the east side, right next to Career Circles. Enter from the Career Circles corridor.',
-    poly: [[458,684],[510,684],[510,996],[458,996]], h: 0.8 },
+    poly: [[458,872],[510,872],[510,996],[458,996]], h: 0.8 },
+  { id: 'workshop-3', node:'w3', cat:'hands', sessions:[['10:45','12:30','Workshop 3: TBA'],['14:00','15:45','Workshop 3: TBA']],
+    name: 'Workshop 3', icon: 'laptop_chromebook', color: '#f9ab00', tag: 'Hands-on · Ground floor',
+    desc: 'Workshop 3, on the ground floor in the east hall, across from Career Circles. Bring your laptop!',
+    poly: [[458,740],[510,740],[510,862],[458,862]], h: 0.5 },
   { id: 'vip', node:'vip', cat:'fun', sessions:[],
     name: 'VIP Room', icon: 'workspace_premium', color: '#ff7043', tag: 'Speakers & Guests',
     desc: 'Speakers lounge and VIP guests. Access by badge only.',
@@ -622,10 +626,10 @@ const AMENITIES = [
 const NODES = {
   gate: null, gl: null, ent: [266,705], hub: [240,745], ms: [178,670], msN: [175,430], vip: [95,330],
   wsd: [105,700], ws: [68,600], sp: [165,770], ts: [150,880], up: [252,792], ts2: [150,880],
-  gm: [335,760], ec: [420,745], cc: [403,840], au: [452,840],
+  gm: [335,760], ec: [420,745], cc: [403,840], au: [452,930], w3: [452,800],
 };
 const EDGES = [ ['gate','gl'], ['gl','msN'], ['gl','vip'], ['ent','hub'], ['ent','ms'], ['hub','ms'], ['ms','msN'], ['msN','vip'], ['ms','wsd'], ['wsd','ws'],
-  ['hub','sp'], ['sp','ts'], ['hub','ts'], ['hub','up'], ['up','ts2'], ['ent','gm'], ['gm','ec'], ['ent','ec'], ['ec','cc'], ['cc','au'], ['ec','au'] ];
+  ['hub','sp'], ['sp','ts'], ['hub','ts'], ['hub','up'], ['up','ts2'], ['ent','gm'], ['gm','ec'], ['ent','ec'], ['ec','cc'], ['cc','au'], ['ec','w3'], ['w3','au'], ['cc','w3'] ];
 const PX_PER_M = 6.2;   // from the plan's dimension lines (~55.7 m = ~345 px)
 let START = 'gate';   // where "You are here" starts; changed by ?from=<place-id> QR links
 // Gate position on the plan (pixels) and gap cut into the south wall. Move it if the real gate is elsewhere.
