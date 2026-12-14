@@ -492,7 +492,7 @@ if(innerWidth<=720||(t&&sd<=820))document.documentElement.classList.add('m');})(
 <div class="toast" id="toast"></div>
 <div class="tour" id="tour"></div>
 <div class="navbar" id="navbar"><span class="msi turn" id="navTurn">straight</span>
-  <div class="txt"><b id="navTitle">Head to Main Stage</b><small id="navSub">120 m · 2 min</small></div>
+  <div class="txt"><b id="navTitle">Head to Explore Stage</b><small id="navSub">120 m · 2 min</small></div>
   <button id="navFollow">Recenter</button><button id="navStop">End</button></div>
 <div class="attrib" id="attrib">Imagery © Esri, Maxar, Earthstar Geographics · Buildings & streets © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
 <button class="enter-cta" id="enterCta"><span class="msi">login</span> Enter the venue</button>
@@ -553,24 +553,24 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 // Sessions use 24h "HH:MM" local time on event day. Replace with the real agenda.
 const ZONES = [
   { id: 'main-stage', node:'ms', cat:'talks', sessions:[['09:00','09:30','Registration & opening'],['09:30','10:30','Opening keynote','Speaker TBA'],['10:45','11:30','What\'s new in Android'],['11:45','12:30','Building with Gemini'],['14:00','14:45','Flutter at scale'],['17:00','17:30','Closing ceremony']],
-    name: 'Main Stage', icon: 'mic', color: '#4285f4', tag: 'Talks & Keynotes',
+    name: 'Explore Stage', icon: 'mic', color: '#4285f4', tag: 'Talks & Keynotes',
     desc: 'Opening keynote, main talks and closing ceremony. Seating faces the stage at the north end.',
     poly: [[108,385],[245,345],[248,690],[108,690]], h: 0.6 },
   { id: 'third-stage', node:'ts', cat:'talks', sessions:[['10:45','11:30','Web performance deep-dive'],['11:45','12:30','Cloud Run in production'],['14:00','14:45','Firebase best practices'],['15:00','15:45','Lightning talks']],
-    name: 'Third Stage', icon: 'podium', color: '#a142f4', tag: 'Talks',
+    name: 'Build Stage', icon: 'podium', color: '#a142f4', tag: 'Talks',
     desc: 'Tiered seating along the diagonal hall, next to the Sponsors Area.',
     poly: [[240,778],[272,808],[58,1050],[30,1028],[125,905]], h: 0.9 },
   { id: 'fourth-stage', node:'ts2', cat:'talks', level: 1, sessions:[['10:45','11:30','Session TBA'],['11:45','12:30','Session TBA'],['14:00','14:45','Session TBA']],
-    name: '4th Stage', icon: 'record_voice_over', color: '#ff6d00', tag: 'Talks · Upper floor',
-    desc: 'On the upper floor, directly above the Third Stage. Take the stairs at the north end of the Third Stage hall.',
+    name: 'Scale Stage', icon: 'record_voice_over', color: '#ff6d00', tag: 'Talks · Upper floor',
+    desc: 'On the upper floor, directly above the Build Stage. Take the stairs at the north end of the Build Stage hall.',
     poly: [[236,782],[266,810],[62,1044],[36,1024],[128,912]], h: 0.9 },
   { id: 'sponsors', node:'sp', cat:'network', sessions:[['09:00','17:00','Sponsor booths open all day']],
     name: 'Sponsors Area', icon: 'handshake', color: '#34a853', tag: 'Booths',
     desc: 'Meet our sponsors and partners, grab swag and explore job opportunities.',
     poly: [[22,855],[108,832],[140,722],[240,722],[240,775],[122,902],[28,1025]], h: 0.35 },
   { id: 'workshops', node:'ws', cat:'hands', sessions:[['10:45','12:30','Workshop: Build an AI app with Gemini'],['14:00','15:45','Workshop: Flutter from zero'],['16:00','17:00','Workshop: Intro to Compose']],
-    name: 'Workshops', icon: 'laptop_chromebook', color: '#fbbc04', tag: 'Hands-on',
-    desc: 'Hands-on workshop rooms (MQR hall). Bring your laptop!',
+    name: 'Workshops 1, 2 & 4', icon: 'laptop_chromebook', color: '#fbbc04', tag: 'Hands-on',
+    desc: 'Workshops 1, 2 and 4 are in the MQR hall. Workshop 3 is on the ground floor. Bring your laptop!',
     poly: [[38,395],[98,395],[98,790],[38,790]], h: 0.5 },
   { id: 'career', node:'cc', cat:'network', sessions:[['11:00','12:00','Career circle: Breaking into tech'],['14:00','15:00','Career circle: Freelancing'],['15:30','16:30','CV review sessions']],
     name: 'Career Circles', icon: 'forum', color: '#ea4335', tag: 'Networking',
@@ -581,8 +581,8 @@ const ZONES = [
     desc: 'Take a break — consoles, challenges and prizes.',
     poly: [[295,748],[372,712],[385,738],[308,775]], h: 0.7 },
   { id: 'auditorium', node:'au', cat:'talks', sessions:[['10:45','11:30','Session TBA'],['11:45','12:30','Session TBA'],['14:00','14:45','Session TBA'],['15:00','15:45','Session TBA']],
-    name: 'Auditorium', icon: 'event_seat', color: '#e91e63', tag: 'Talks',
-    desc: 'The long hall on the east side, right next to Career Circles. Enter from the Career Circles corridor.',
+    name: 'Neural Stage', icon: 'event_seat', color: '#e91e63', tag: 'Talks · Auditorium',
+    desc: 'The auditorium: the long hall on the east side, right next to Career Circles. Enter from the Career Circles corridor.',
     poly: [[458,684],[510,684],[510,996],[458,996]], h: 0.8 },
   { id: 'vip', node:'vip', cat:'fun', sessions:[],
     name: 'VIP Room', icon: 'workspace_premium', color: '#ff7043', tag: 'Speakers & Guests',
@@ -612,7 +612,8 @@ const AMENITIES = [
   { id: 'food', name: 'Food & Coffee', icon: 'local_cafe', at: [420,770], node: 'ec', desc: 'Coffee breaks and lunch. Lunch served 12:30 – 14:00.' },
   { id: 'wc-1', name: 'Restrooms', icon: 'wc', at: [60,820], node: 'sp', desc: 'Restrooms near the Sponsors Area.' },
   { id: 'wc-2', name: 'Restrooms', icon: 'wc', at: [490,1030], node: 'cc', desc: 'Restrooms near Career Circles.' },
-  { id: 'prayer', name: 'Prayer Room', icon: 'mosque', at: [320,600], node: 'ent', desc: 'Quiet prayer room.' },
+  { id: 'prayer', name: 'Mosque / Prayer Room', icon: 'mosque', at: [330,1010], node: 'cc', desc: 'Mosque, south of Career Circles.' },
+  { id: 'wc-3', name: 'Restrooms', icon: 'wc', at: [495,715], node: 'ec', desc: 'Restrooms by the east stairs.' },
   { id: 'charge', name: 'Charging Station', icon: 'charging_station', at: [205,660], node: 'ms', desc: 'Phone & laptop charging.' },
   { id: 'photo', name: 'Photo Booth', icon: 'photo_camera', at: [215,790], node: 'hub', desc: 'Grab a picture with the event backdrop!' },
 ];
@@ -854,7 +855,7 @@ for (let i = 0; i < 4; i++) box([190, 692 + i * 5], 90, 5, 0.25 * (4 - i), MAT.d
   }
   box([95,1000], 40, 24, 0.5, MAT.stage, 0, -0.85);
   box([84,990], 34, 3, 2, MAT.led, 0.5, -0.85);
-  tag('Third Stage screen', [90,995], 3.4); }
+  tag('Build Stage screen', [90,995], 3.4); }
 
 // Sponsors Area: booths with counters and banners
 [[60,880],[95,860],[130,845],[60,940],[100,920],[160,770],[200,760],[175,800]].forEach((p, i) => {
@@ -923,7 +924,7 @@ tag('Stairs ↑', [75,580]); tag('Stairs ↑', [448,700]); tag('Stairs ↑', [48
     seats.forEach((p, i) => { const v = at(p, Y + 0.22); m4.makeTranslation(v.x, v.y, v.z); im.setMatrixAt(i, m4); }); scene.add(im); }
   // staircase up from the north end of the Third Stage hall
   for (let i = 0; i < 12; i++) box([252 - i * 2.2, 792 + i * 2.6], 14, 4, (i + 1) * Y / 12, MAT.stair);
-  tag('Stairs to 4th Stage ↑', [252,792], 2.4);
+  tag('Stairs to Scale Stage ↑', [252,792], 2.4);
 }
 
 // Event zones
